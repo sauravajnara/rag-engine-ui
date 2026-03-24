@@ -1,0 +1,55 @@
+<div class="stats-container">
+  <div class="stats-header">
+    <h2 class="stats-title">Query Statistics</h2>
+    <button class="refresh-btn" (click)="load()">↻ Refresh</button>
+  </div>
+
+  @if (isLoading()) {
+    <div class="loading-row"><span class="spinner"></span> Loading stats...</div>
+  } @else if (error()) {
+    <div class="error-msg">{{ error() }}</div>
+  } @else if (stats()) {
+    <div class="cards-grid">
+      <div class="stat-card">
+        <span class="stat-icon">🔢</span>
+        <span class="stat-value">{{ stats()!.totalQueries }}</span>
+        <span class="stat-label">Total Queries</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-icon">✅</span>
+        <span class="stat-value" [class]="stats()!.avgFaithfulness >= 0.8 ? 'val-good' : 'val-warn'">
+          {{ pct(stats()!.avgFaithfulness) }}
+        </span>
+        <span class="stat-label">Avg Faithfulness</span>
+        <div class="progress-bar">
+          <div class="progress-fill" [style.width.%]="stats()!.avgFaithfulness * 100"></div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-icon">🎯</span>
+        <span class="stat-value" [class]="stats()!.avgAnswerRelevancy >= 0.8 ? 'val-good' : 'val-warn'">
+          {{ pct(stats()!.avgAnswerRelevancy) }}
+        </span>
+        <span class="stat-label">Avg Answer Relevancy</span>
+        <div class="progress-bar">
+          <div class="progress-fill" [style.width.%]="stats()!.avgAnswerRelevancy * 100"></div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-icon">⚡</span>
+        <span class="stat-value">{{ ms(stats()!.avgLatencyMs) }}</span>
+        <span class="stat-label">Avg Latency</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-icon">🧩</span>
+        <span class="stat-value" [class]="stats()!.avgChunkScore >= 0.7 ? 'val-good' : 'val-warn'">
+          {{ pct(stats()!.avgChunkScore) }}
+        </span>
+        <span class="stat-label">Avg Chunk Score</span>
+        <div class="progress-bar">
+          <div class="progress-fill" [style.width.%]="stats()!.avgChunkScore * 100"></div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

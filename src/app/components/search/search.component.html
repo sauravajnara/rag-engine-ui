@@ -1,0 +1,97 @@
+<div class="search-container">
+  <div class="search-hero">
+    <h1 class="hero-title"><span>RAG</span> Search Engine</h1>
+    <p class="hero-sub">Ask anything about your ingested documents</p>
+  </div>
+
+  <div class="mode-toggle">
+    <button class="mode-btn" [class.active]="!evaluateMode()" (click)="evaluateMode.set(false)">Simple</button>
+    <button class="mode-btn" [class.active]="evaluateMode()" (click)="evaluateMode.set(true)">
+      Evaluate
+      <span class="badge">RAGAS</span>
+    </button>
+  </div>
+
+  <div class="input-row">
+    <textarea
+      class="query-input"
+      [value]="question()"
+      (input)="question.set($any($event.target).value)"
+      (keydown)="onKeydown($event)"
+      placeholder="Ask a question about your documents..."
+      rows="3"
+      [disabled]="isLoading()"
+      aria-label="Search question"
+      maxlength="500"
+    ></textarea>
+    <button
+      class="submit-btn"
+      (click)="submit()"
+      [disabled]="!question().trim() || isLoading()"
+      aria-label="Submit question"
+    >
+      @if (isLoading()) {
+        <span class="btn-spinner"></span>
+      } @else {
+        <span>Ask</span>
+        <span class="arrow">→</span>
+      }
+    </button>
+  </div>
+
+  @if (currentResult()) {
+    <div class="answer-card" [class.error]="isError()">
+      <div class="answer-label">Answer</div>
+      <p class="answer-text">{{ currentResult()!.answer }}</p>
+
+      @if (currentResult()!.evaluated) {
+        <div class="scores-row">
+          <div class="score-chip" [class]="scoreColor(currentResult()!.faithfulness!)">
+            <span class="score-label">Faithfulness</span>
+            <span class="score-val">{{ (currentResult()!.faithfulness! * 100).toFixed(0) }}%</span>
+          </div>
+          <div class="score-chip" [class]="scoreColor(currentResult()!.answerRelevancy!)">
+            <span class="score-label">Relevancy</span>
+            <span class="score-val">{{ (currentResult()!.answerRelevancy! * 100).toFixed(0) }}%</span>
+          </div>
+        </div>
+
+        @if (currentResult()!.retrievedChunks?.length) {
+          <div class="chunks-section">
+            <button class="chunks-toggle" (click)="expandedChunks.set(!expandedChunks())">
+              {{ expandedChunks() ? '▾' : '▸' }} {{ currentResult()!.retrievedChunks!.length }} retrieved chunks
+            </button>
+            @if (expandedChunks()) {
+              <div class="chunks-list">
+                @for (chunk of currentResult()!.retrievedChunks!; track $index) {
+                  <div class="chunk-item">
+                    <span class="chunk-num">{{ $index + 1 }}</span>
+                    <p class="chunk-text">{{ chunk }}</p>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        }
+      }
+    </div>
+  }
+
+  @if (history().length > 1) {
+    <div class="history-section">
+      <h3 class="history-title">Previous queries</h3>
+      @for (item of history().slice(1); track item.question) {
+        <div class="history-item">
+          <p class="history-q">{{ item.question }}</p>
+          <p class="history-a">{{ item.answer }}</p>
+          @if (item.evaluated) {
+            <div class="history-scores">
+              <span class="score-chip sm" [class]="scoreColor(item.faithfulness!)">F: {{ (item.faithfulness! * 100).toFixed(0) }}%</span>
+              <span class="score-chip sm" [class]="scoreColor(item.answerRelevancy!)">R: {{ (item.answerRelevancy! * 100).toFixed(0) }}%</span>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+</div>

@@ -1,0 +1,41 @@
+<div class="upload-panel">
+  <h2 class="panel-title">
+    <span class="icon">📄</span> Ingest Documents
+  </h2>
+
+  <div
+    class="drop-zone"
+    [class.dragging]="isDragging()"
+    (dragover)="onDragOver($event)"
+    (dragleave)="onDragLeave()"
+    (drop)="onDrop($event)"
+    (click)="fileInput.click()"
+    role="button"
+    tabindex="0"
+    aria-label="Upload document"
+    (keydown.enter)="fileInput.click()"
+  >
+    @if (isUploading()) {
+      <div class="spinner"></div>
+      <p>Ingesting...</p>
+    } @else {
+      <span class="upload-icon">⬆</span>
+      <p>Drop a file here or <span class="link">browse</span></p>
+      <p class="hint">PDF · DOCX · DOC · TXT</p>
+    }
+  </div>
+
+  <input
+    #fileInput
+    type="file"
+    accept=".pdf,.docx,.txt"
+    hidden
+    (change)="onFileSelected($event)"
+  />
+
+  @if (statusMessage()) {
+    <div class="status-msg" [class.error]="isError()">
+      {{ statusMessage() }}
+    </div>
+  }
+</div>

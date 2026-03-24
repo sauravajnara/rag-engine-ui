@@ -1,0 +1,51 @@
+<div class="docs-layout">
+  <div class="docs-upload">
+    <app-upload (uploaded)="loadDocuments()" />
+  </div>
+
+  <div class="docs-list-section">
+    <div class="list-header">
+      <h2 class="list-title">Ingested Documents</h2>
+      <button class="refresh-btn" (click)="loadDocuments()" aria-label="Refresh">↻ Refresh</button>
+    </div>
+
+    @if (isLoading()) {
+      <div class="loading-row">
+        <span class="spinner"></span> Loading...
+      </div>
+    } @else if (error()) {
+      <div class="error-msg">{{ error() }}</div>
+    } @else if (documents().length === 0) {
+      <div class="empty-state">
+        <span class="empty-icon">📭</span>
+        <p>No documents ingested yet. Upload one to get started.</p>
+      </div>
+    } @else {
+      <div class="doc-table">
+        <div class="doc-row header-row">
+          <span>Filename</span>
+          <span>Chunks</span>
+          <span>Status</span>
+          <span>Uploaded</span>
+          <span></span>
+        </div>
+        @for (doc of documents(); track doc.id) {
+          <div class="doc-row">
+            <span class="doc-name" [title]="doc.filename">{{ doc.filename }}</span>
+            <span class="doc-chunks">{{ doc.chunkCount }}</span>
+            <span class="doc-status" [class]="statusClass(doc.status)">{{ doc.status }}</span>
+            <span class="doc-date">{{ doc.uploadedAt | date:'MMM d, y' }}</span>
+            <button
+              class="delete-btn"
+              (click)="delete(doc.id)"
+              [disabled]="deletingId() === doc.id"
+              aria-label="Delete document"
+            >
+              @if (deletingId() === doc.id) { <span class="spinner sm"></span> } @else { ✕ }
+            </button>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>
